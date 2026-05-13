@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab 3: Force on a Current-Bearing Wire · E4 Magnetism</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07090d;--panel:#0d1219;--panel2:#111820;--border:#1c2b3a;
+  --cyan:#00d8ff;--orange:#ff6830;--green:#4eff8a;--yellow:#ffd500;
+  --red:#ff4444;--blue:#4488ff;--purple:#b97aff;
+  --text:#b8c7d9;--dim:#3d5165;
+  --mono:'Share Tech Mono',monospace;--sans:'Barlow',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;font-size:14px;}
+header{background:var(--panel);border-bottom:2px solid var(--cyan);padding:14px 24px;display:flex;align-items:center;gap:16px;}
+.badge{font-family:var(--mono);font-size:9px;letter-spacing:3px;padding:5px 12px;background:var(--cyan);color:#000;font-weight:700;text-transform:uppercase;flex-shrink:0;}
+header h1{font-size:19px;font-weight:700;color:#fff;}
+.unit-tag{font-size:11px;color:var(--dim);margin-top:2px;font-family:var(--mono);}
+.student-row{margin-left:auto;display:flex;gap:20px;align-items:center;}
+.student-row label{font-size:11px;color:var(--dim);display:flex;gap:6px;align-items:center;}
+.student-row input[type=text]{background:transparent;border:none;border-bottom:1px solid var(--border);color:var(--text);font-family:var(--sans);font-size:13px;width:140px;padding:2px 4px;outline:none;}
+.student-row input[type=text]:focus{border-bottom-color:var(--cyan);}
+main{max-width:1200px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:14px;}
+.row{display:flex;gap:14px;align-items:stretch;}
+.panel{background:var(--panel);border:1px solid var(--border);}
+.panel-hdr{font-family:var(--mono);font-size:9px;letter-spacing:3px;color:var(--dim);text-transform:uppercase;padding:9px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;}
+.panel-hdr::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan);}
+.panel-body{padding:16px;}
+.purpose{background:var(--panel2);border:1px solid var(--border);border-left:3px solid var(--cyan);padding:14px 18px;display:flex;gap:16px;align-items:flex-start;}
+.purpose-label{font-family:var(--mono);font-size:9px;letter-spacing:2px;color:var(--cyan);text-transform:uppercase;flex-shrink:0;padding-top:2px;}
+.purpose p{font-size:13px;line-height:1.7;color:var(--text);}
+.purpose strong{color:#fff;}
+#appCanvas{display:block;width:100%;height:auto;}
+.force-meter{background:#0a0f14;border:1px solid var(--border);padding:14px 16px;text-align:center;margin-bottom:14px;}
+.fm-label{font-family:var(--mono);font-size:8px;letter-spacing:3px;color:var(--dim);margin-bottom:6px;}
+.fm-val{font-family:var(--mono);font-size:30px;color:var(--cyan);letter-spacing:2px;line-height:1;}
+.fm-dir{font-family:var(--mono);font-size:11px;letter-spacing:2px;margin-top:4px;}
+.fm-grams{font-size:11px;color:var(--yellow);margin-top:3px;}
+.dir-toggles{display:flex;gap:10px;margin-bottom:14px;}
+.dir-toggle{flex:1;background:#0a0f14;border:1px solid var(--border);padding:10px 12px;cursor:pointer;text-align:center;transition:all .15s;user-select:none;}
+.dir-toggle:hover{border-color:var(--purple);}
+.dir-toggle.on{border-color:var(--purple);background:rgba(185,122,255,.1);}
+.dt-label{font-family:var(--mono);font-size:8px;letter-spacing:2px;color:var(--dim);margin-bottom:4px;text-transform:uppercase;}
+.dt-val{font-family:var(--mono);font-size:13px;color:var(--purple);}
+.obs-box{background:#0a0f14;border:1px solid var(--border);border-left:3px solid var(--purple);padding:11px 14px;margin-bottom:14px;}
+.obs-label{font-family:var(--mono);font-size:8px;letter-spacing:2px;color:var(--purple);margin-bottom:5px;text-transform:uppercase;}
+.obs-text{font-size:11px;line-height:1.6;color:var(--dim);}
+.sl-group{margin-bottom:14px;padding:12px;background:#0a0f14;border:1px solid var(--border);}
+.sl-group.active-var{border-color:var(--cyan);background:#071015;}
+.sl-hdr{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;}
+.sl-label{font-family:var(--mono);font-size:10px;color:var(--text);letter-spacing:1px;}
+.sl-val-wrap{font-family:var(--mono);font-size:14px;}
+.sl-val{color:#fff;}.sl-unit{font-size:10px;color:var(--dim);margin-left:2px;}
+.sl-status{font-size:9px;letter-spacing:2px;padding:2px 6px;margin-left:8px;text-transform:uppercase;}
+.sl-status.var{background:rgba(0,216,255,.12);color:var(--cyan);}
+.sl-status.const{background:rgba(61,81,101,.2);color:var(--dim);}
+input[type=range]{-webkit-appearance:none;width:100%;height:3px;background:var(--border);outline:none;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--cyan);cursor:pointer;box-shadow:0 0 8px rgba(0,216,255,.5);}
+.sl-hint{font-size:10px;color:var(--dim);margin-top:6px;font-family:var(--mono);}
+.tab-bar{display:flex;border-bottom:1px solid var(--border);}
+.tab{font-family:var(--mono);font-size:10px;letter-spacing:1px;padding:10px 18px;cursor:pointer;color:var(--dim);border-bottom:2px solid transparent;transition:all .15s;text-transform:uppercase;}
+.tab:hover{color:var(--text);}.tab.active{color:var(--cyan);border-bottom-color:var(--cyan);}
+.tab-panel{display:none;padding:16px;}.tab-panel.active{display:block;}
+.data-table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12px;margin-top:8px;}
+.data-table th{background:#0a0f14;color:var(--dim);font-weight:400;letter-spacing:1px;padding:8px 10px;border:1px solid var(--border);text-align:center;font-size:10px;}
+.data-table td{padding:7px 10px;border:1px solid var(--border);text-align:center;color:var(--text);background:var(--panel);}
+.data-table td.auto{color:var(--cyan);}
+.data-table tr.rec-row td{background:#071a10;}
+.data-table tr.rec-row td.auto{color:var(--green);}
+.rec-btn{display:block;margin:10px 0 4px;font-family:var(--mono);font-size:10px;letter-spacing:2px;background:rgba(78,255,138,.08);border:1px solid rgba(78,255,138,.3);color:var(--green);padding:8px 16px;cursor:pointer;width:100%;text-align:center;text-transform:uppercase;transition:all .15s;}
+.rec-btn:hover{background:rgba(78,255,138,.15);border-color:var(--green);}
+.clear-btn{font-family:var(--mono);font-size:9px;letter-spacing:2px;background:transparent;border:1px solid var(--border);color:var(--dim);padding:5px 12px;cursor:pointer;text-transform:uppercase;margin-left:8px;}
+.clear-btn:hover{border-color:var(--red);color:var(--red);}
+.graph-wrap{margin-top:14px;}
+.graph-title{font-family:var(--mono);font-size:9px;letter-spacing:2px;color:var(--dim);margin-bottom:8px;}
+canvas.graph{display:block;background:#050a0e;border:1px solid var(--border);}
+.analysis-q{margin-bottom:14px;background:#0a0f14;border:1px solid var(--border);border-left:3px solid var(--orange);padding:13px 16px;}
+.q-num{font-family:var(--mono);font-size:9px;color:var(--orange);letter-spacing:2px;margin-bottom:6px;}
+.q-text{font-size:13px;line-height:1.7;color:var(--text);margin-bottom:8px;}
+.q-text em{color:var(--yellow);font-style:normal;}
+textarea.ans{width:100%;background:#050a0e;border:1px solid var(--border);color:var(--text);font-family:var(--sans);font-size:13px;padding:10px 12px;resize:vertical;min-height:70px;outline:none;line-height:1.6;}
+textarea.ans:focus{border-color:var(--cyan);}
+.reveal-btn{width:100%;font-family:var(--mono);font-size:11px;letter-spacing:2px;padding:12px;background:rgba(0,216,255,.04);border:1px dashed rgba(0,216,255,.25);color:var(--dim);cursor:pointer;text-transform:uppercase;transition:all .2s;margin-top:6px;}
+.reveal-btn:hover{background:rgba(0,216,255,.1);color:var(--cyan);border-color:var(--cyan);}
+.synthesis{background:linear-gradient(135deg,#071015,#0a1118);border:1px solid var(--cyan);padding:20px 22px;margin-top:10px;display:none;}
+.synthesis.shown{display:block;}
+.syn-label{font-family:var(--mono);font-size:9px;letter-spacing:3px;color:var(--cyan);margin-bottom:10px;}
+.syn-eq{font-family:var(--mono);font-size:26px;color:#fff;text-align:center;padding:14px 0;letter-spacing:4px;}
+.syn-eq .vc{color:var(--cyan);}.syn-eq .op{color:var(--dim);}
+.syn-desc{font-size:12px;color:var(--dim);text-align:center;margin-top:6px;font-family:var(--mono);}
+.syn-note{margin-top:14px;font-size:12px;color:var(--dim);line-height:1.8;}
+.syn-note strong{color:var(--text);}
+</style>
+</head>
+<body>
+<header>
+  <span class="badge">LAB 3</span>
+  <div>
+    <h1>Force on a Current-Bearing Wire</h1>
+    <div class="unit-tag">E4 MAGNETISM &nbsp;·&nbsp; AMTA MODELING INSTRUCTION 2018</div>
+  </div>
+  <div class="student-row">
+    <label>NAME <input type="text" id="inName"></label>
+    <label>PERIOD <input type="text" id="inPeriod" style="width:60px;"></label>
+  </div>
+</header>
+<main>
+
+<div class="purpose">
+  <div class="purpose-label">Purpose</div>
+  <p>A wire carrying current in a magnetic field may experience a force. You will vary <strong>current I</strong>, <strong>wire length L</strong>, and <strong>field strength B</strong> one at a time to find out how each affects the magnetic force. You will also investigate how the <strong>directions</strong> of current and field determine the direction of the force — and use those observations to discover your own hand rule.</p>
+</div>
+
+<div class="row">
+  <!-- Apparatus -->
+  <div class="panel" style="flex:2;">
+    <div class="panel-hdr">Apparatus — Current Balance (Side View)</div>
+    <canvas id="appCanvas" width="760" height="270"></canvas>
+  </div>
+
+  <!-- Controls -->
+  <div class="panel" style="flex:1;min-width:255px;">
+    <div class="panel-hdr">Variable Controls</div>
+    <div class="panel-body">
+
+      <div class="force-meter">
+        <div class="fm-label">Magnetic Force on Wire</div>
+        <div class="fm-val" id="fVal">0.0000</div>
+        <div class="fm-dir" id="fDir" style="color:var(--dim);">DIRECTION: —</div>
+        <div class="fm-grams" id="fGrams">≈ 0.0 g·f</div>
+      </div>
+
+      <div class="dir-toggles">
+        <div class="dir-toggle on" id="togI" onclick="toggleDir('I')">
+          <div class="dt-label">Current Direction</div>
+          <div class="dt-val" id="lblI">→ RIGHT</div>
+        </div>
+        <div class="dir-toggle on" id="togB" onclick="toggleDir('B')">
+          <div class="dt-label">Field Direction</div>
+          <div class="dt-val" id="lblB">⊙ OUT</div>
+        </div>
+      </div>
+
+      <div class="obs-box">
+        <div class="obs-label">Direction Exploration</div>
+        <div class="obs-text">Click the toggles above to try all four combinations of current and field direction. Watch how the force direction changes. Can you find a pattern?</div>
+      </div>
+
+      <div class="sl-group active-var" id="grpI">
+        <div class="sl-hdr">
+          <span class="sl-label">Current <em style="font-style:normal;color:var(--cyan)">I</em></span>
+          <span class="sl-val-wrap"><span class="sl-val" id="vI">3.0</span><span class="sl-unit">A</span><span class="sl-status var" id="stI">VAR</span></span>
+        </div>
+        <input type="range" id="sI" min="0.5" max="10" step="0.1" value="3">
+        <div class="sl-hint">→ Vary to investigate Graph A</div>
+      </div>
+
+      <div class="sl-group" id="grpL">
+        <div class="sl-hdr">
+          <span class="sl-label">Wire Length <em style="font-style:normal;color:var(--yellow)">L</em></span>
+          <span class="sl-val-wrap"><span class="sl-val" id="vL">0.100</span><span class="sl-unit">m</span><span class="sl-status const" id="stL">CONST</span></span>
+        </div>
+        <input type="range" id="sL" min="0.02" max="0.30" step="0.01" value="0.10">
+        <div class="sl-hint">→ Vary to investigate Graph B</div>
+      </div>
+
+      <div class="sl-group" id="grpB">
+        <div class="sl-hdr">
+          <span class="sl-label">Field Strength <em style="font-style:normal;color:var(--orange)">B</em></span>
+          <span class="sl-val-wrap"><span class="sl-val" id="vB">0.30</span><span class="sl-unit">T</span><span class="sl-status const" id="stB">CONST</span></span>
+        </div>
+        <input type="range" id="sB" min="0.05" max="0.80" step="0.01" value="0.30">
+        <div class="sl-hint">→ Vary to investigate Graph C</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Tabs -->
+<div class="panel">
+  <div class="tab-bar">
+    <div class="tab active" data-tab="0">Investigation A — Vary I</div>
+    <div class="tab" data-tab="1">Investigation B — Vary L</div>
+    <div class="tab" data-tab="2">Investigation C — Vary B</div>
+    <div class="tab" data-tab="3">Analysis</div>
+  </div>
+
+  <!-- INV A -->
+  <div class="tab-panel active" id="tp0">
+    <p style="font-size:13px;line-height:1.7;margin-bottom:12px;">Hold <strong>L = 0.10 m</strong> and <strong>B = 0.30 T</strong> constant (current →, field ⊙). Use the <em style="color:var(--cyan)">Current I</em> slider to collect at least <strong>6 data points</strong> across the full range.</p>
+    <p style="font-size:11px;color:var(--dim);margin-bottom:6px;font-family:var(--mono);">FIXED: L = <span id="fixLA">0.100</span> m | B = <span id="fixBA">0.30</span> T</p>
+    <table class="data-table"><thead><tr><th>Trial</th><th>Current I (A)</th><th>Force F (N)</th></tr></thead><tbody id="tbodyA"></tbody></table>
+    <div style="display:flex;align-items:center;margin-top:10px;">
+      <button class="rec-btn" style="flex:1;" onclick="recordPoint('A')">⊕ Record Data Point</button>
+      <button class="clear-btn" onclick="clearTable('A')">Clear</button>
+    </div>
+    <div class="graph-wrap">
+      <div class="graph-title">GRAPH A · Force vs. Current (L and B constant)</div>
+      <canvas class="graph" id="gA" width="700" height="270"></canvas>
+    </div>
+    <button class="rec-btn" style="margin-top:8px;" onclick="plotGraph('A')">Plot Graph A</button>
+  </div>
+
+  <!-- INV B -->
+  <div class="tab-panel" id="tp1">
+    <p style="font-size:13px;line-height:1.7;margin-bottom:12px;">Hold <strong>I = 5.0 A</strong> and <strong>B = 0.30 T</strong> constant. Use the <em style="color:var(--yellow)">Wire Length L</em> slider to collect at least <strong>6 data points</strong>.</p>
+    <p style="font-size:11px;color:var(--dim);margin-bottom:6px;font-family:var(--mono);">FIXED: I = <span id="fixIB">5.0</span> A | B = <span id="fixBB">0.30</span> T</p>
+    <table class="data-table"><thead><tr><th>Trial</th><th>Wire Length L (m)</th><th>Force F (N)</th></tr></thead><tbody id="tbodyB"></tbody></table>
+    <div style="display:flex;align-items:center;margin-top:10px;">
+      <button class="rec-btn" style="flex:1;" onclick="recordPoint('B')">⊕ Record Data Point</button>
+      <button class="clear-btn" onclick="clearTable('B')">Clear</button>
+    </div>
+    <div class="graph-wrap">
+      <div class="graph-title">GRAPH B · Force vs. Wire Length (I and B constant)</div>
+      <canvas class="graph" id="gB" width="700" height="270"></canvas>
+    </div>
+    <button class="rec-btn" style="margin-top:8px;" onclick="plotGraph('B')">Plot Graph B</button>
+  </div>
+
+  <!-- INV C -->
+  <div class="tab-panel" id="tp2">
+    <p style="font-size:13px;line-height:1.7;margin-bottom:12px;">Hold <strong>I = 5.0 A</strong> and <strong>L = 0.10 m</strong> constant. Use the <em style="color:var(--orange)">Field Strength B</em> slider to collect at least <strong>6 data points</strong>.</p>
+    <p style="font-size:11px;color:var(--dim);margin-bottom:6px;font-family:var(--mono);">FIXED: I = <span id="fixIC">5.0</span> A | L = <span id="fixLC">0.100</span> m</p>
+    <table class="data-table"><thead><tr><th>Trial</th><th>Field Strength B (T)</th><th>Force F (N)</th></tr></thead><tbody id="tbodyC"></tbody></table>
+    <div style="display:flex;align-items:center;margin-top:10px;">
+      <button class="rec-btn" style="flex:1;" onclick="recordPoint('C')">⊕ Record Data Point</button>
+      <button class="clear-btn" onclick="clearTable('C')">Clear</button>
+    </div>
+    <div class="graph-wrap">
+      <div class="graph-title">GRAPH C · Force vs. Field Strength (I and L constant)</div>
+      <canvas class="graph" id="gC" width="700" height="270"></canvas>
+    </div>
+    <button class="rec-btn" style="margin-top:8px;" onclick="plotGraph('C')">Plot Graph C</button>
+  </div>
+
+  <!-- ANALYSIS -->
+  <div class="tab-panel" id="tp3">
+
+    <div class="analysis-q" style="border-left-color:var(--purple);">
+      <div class="q-num" style="color:var(--purple);">DIRECTION INVESTIGATION</div>
+      <div class="q-text">Using the direction toggles in the control panel, test all four combinations of current and field direction. Fill in the table below.</div>
+      <table class="data-table" style="margin-bottom:12px;">
+        <thead><tr><th>Current Direction</th><th>Field Direction</th><th>Force Direction</th></tr></thead>
+        <tbody>
+          <tr><td>→ RIGHT</td><td>⊙ OUT of page</td><td style="background:#050a0e;min-width:120px;"></td></tr>
+          <tr><td>← LEFT</td><td>⊙ OUT of page</td><td style="background:#050a0e;"></td></tr>
+          <tr><td>→ RIGHT</td><td>⊗ INTO page</td><td style="background:#050a0e;"></td></tr>
+          <tr><td>← LEFT</td><td>⊗ INTO page</td><td style="background:#050a0e;"></td></tr>
+        </tbody>
+      </table>
+      <div class="q-text">What pattern do you notice? How does reversing <em>I</em> affect the force? How does reversing <em>B</em> affect the force?</div>
+      <textarea class="ans" placeholder="Describe the pattern…"></textarea>
+    </div>
+
+    <div class="analysis-q">
+      <div class="q-num">QUESTION 1</div>
+      <div class="q-text">Describe the shape of <em>Graph A</em> (F vs. I). What does this shape tell you about the relationship between force and current?</div>
+      <textarea class="ans" placeholder="Your answer…"></textarea>
+    </div>
+
+    <div class="analysis-q">
+      <div class="q-num">QUESTION 2</div>
+      <div class="q-text">Describe the shape of <em>Graph B</em> (F vs. L). What relationship does it suggest between force and wire length?</div>
+      <textarea class="ans" placeholder="Your answer…"></textarea>
+    </div>
+
+    <div class="analysis-q">
+      <div class="q-num">QUESTION 3</div>
+      <div class="q-text">Describe the shape of <em>Graph C</em> (F vs. B). What relationship does it suggest between force and field strength?</div>
+      <textarea class="ans" placeholder="Your answer…"></textarea>
+    </div>
+
+    <div class="analysis-q">
+      <div class="q-num">QUESTION 4</div>
+      <div class="q-text">Find the slope of <em>Graph A</em> and include units. What physical quantities does the slope represent? (Hint: what was held constant?)</div>
+      <textarea class="ans" placeholder="Slope = …  units = …  represents…"></textarea>
+    </div>
+
+    <div class="analysis-q">
+      <div class="q-num">QUESTION 5</div>
+      <div class="q-text">Combine the three proportionalities from Q1–Q3 into one equation relating <em>F</em>, <em>I</em>, <em>L</em>, and <em>B</em>. Show your reasoning.</div>
+      <textarea class="ans" placeholder="Write your equation and reasoning…"></textarea>
+    </div>
+
+    <div class="analysis-q">
+      <div class="q-num">QUESTION 6</div>
+      <div class="q-text">A wire carries <em>8.0 A</em> through a field of <em>B = 0.45 T</em>. If <em>0.15 m</em> of wire is inside the field, calculate the magnetic force. Show all work with units.</div>
+      <textarea class="ans" placeholder="Your calculation…"></textarea>
+    </div>
+
+    <div class="analysis-q">
+      <div class="q-num">QUESTION 7 — Hand Rule</div>
+      <div class="q-text">Based on your direction table, describe a hand rule that predicts the force direction for any combination of current and field direction. Be specific: what do your fingers point toward, and what does your thumb represent?</div>
+      <textarea class="ans" placeholder="Describe your hand rule…"></textarea>
+    </div>
+
+    <button class="reveal-btn" onclick="revealSynthesis()">▸ Finished with Q1–Q7? Click to check your equation</button>
+    <div class="synthesis" id="synthBox">
+      <div class="syn-label">Synthesis — The Magnetic Force Law</div>
+      <div class="syn-eq"><span class="vc">F</span><span class="op"> = </span><span class="vc">I</span><span class="op"> · </span><span class="vc">L</span><span class="op"> · </span><span class="vc">B</span></div>
+      <div class="syn-desc">Force (N) = Current (A) × Length (m) × Field Strength (T)</div>
+      <div class="syn-note">
+        This holds when <strong>B ⊥ I</strong> (field perpendicular to current). The full form is
+        <strong style="color:var(--cyan)">F = IL × B</strong> (a cross product), which is exactly
+        what your hand rule is describing geometrically. The cross product of the current vector and field vector gives the force direction — that's the right-hand rule. In this lab the wire and field were always perpendicular (θ = 90°), so the magnitude simplifies to F = BIL.
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</main>
+<script>
+let I=3.0,L=0.10,B=0.30,Idir=1,Bdir=1;
+const data={A:[],B:[],C:[]};
+const gColors={A:'#00d8ff',B:'#ffd500',C:'#ff6830'};
+const gLabels={A:{x:'Current I (A)',y:'Force F (N)'},B:{x:'Wire Length L (m)',y:'Force F (N)'},C:{x:'Field Strength B (T)',y:'Force F (N)'}};
+
+function updateAll(){
+  I=parseFloat(document.getElementById('sI').value);
+  L=parseFloat(document.getElementById('sL').value);
+  B=parseFloat(document.getElementById('sB').value);
+  document.getElementById('vI').textContent=I.toFixed(1);
+  document.getElementById('vL').textContent=L.toFixed(3);
+  document.getElementById('vB').textContent=B.toFixed(2);
+  const F=I*L*B, sign=Idir*Bdir;
+  document.getElementById('fVal').textContent=F.toFixed(4);
+  const dirEl=document.getElementById('fDir');
+  dirEl.textContent='DIRECTION: '+(sign>0?'↑ UPWARD':'↓ DOWNWARD');
+  dirEl.style.color=sign>0?'#4eff8a':'#ff6830';
+  document.getElementById('fGrams').textContent='≈ '+(F/9.81e-3).toFixed(1)+' g·f';
+  document.getElementById('fixLA').textContent=L.toFixed(3);
+  document.getElementById('fixBA').textContent=B.toFixed(2);
+  document.getElementById('fixIB').textContent=I.toFixed(1);
+  document.getElementById('fixBB').textContent=B.toFixed(2);
+  document.getElementById('fixIC').textContent=I.toFixed(1);
+  document.getElementById('fixLC').textContent=L.toFixed(3);
+  drawApparatus();
+}
+['sI','sL','sB'].forEach(id=>document.getElementById(id).addEventListener('input',updateAll));
+
+function toggleDir(which){
+  if(which==='I'){ Idir*=-1; document.getElementById('lblI').textContent=Idir>0?'→ RIGHT':'← LEFT'; }
+  else { Bdir*=-1; document.getElementById('lblB').textContent=Bdir>0?'⊙ OUT':'⊗ INTO'; }
+  updateAll();
+}
+
+document.querySelectorAll('.tab').forEach(t=>{
+  t.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById('tp'+t.dataset.tab).classList.add('active');
+    const m={0:'I',1:'L',2:'B',3:null};
+    const a=m[parseInt(t.dataset.tab)];
+    ['I','L','B'].forEach(v=>{
+      document.getElementById('grp'+v).classList.toggle('active-var',v===a);
+      document.getElementById('st'+v).className='sl-status '+(v===a?'var':'const');
+    });
+  });
+});
+
+function recordPoint(inv){
+  const F=I*L*B;
+  const x=inv==='A'?I:inv==='B'?L:B;
+  data[inv].push({x,F});
+  const tr=document.createElement('tr');tr.className='rec-row';
+  const xStr=inv==='A'?x.toFixed(1):inv==='B'?x.toFixed(3):x.toFixed(2);
+  tr.innerHTML=`<td>${data[inv].length}</td><td class="auto">${xStr}</td><td class="auto">${F.toFixed(5)}</td>`;
+  document.getElementById('tbody'+inv).appendChild(tr);
+}
+
+function clearTable(inv){
+  data[inv]=[];document.getElementById('tbody'+inv).innerHTML='';
+  const c=document.getElementById('g'+inv);
+  drawAxes(c.getContext('2d'),c.width,c.height,gLabels[inv],[]);
+}
+
+function plotGraph(inv){
+  const pts=data[inv];
+  if(pts.length<2){alert('Record at least 2 data points first.');return;}
+  drawAxes(document.getElementById('g'+inv).getContext('2d'),700,270,gLabels[inv],pts,gColors[inv]);
+}
+
+function drawAxes(ctx,W,H,labels,pts,color){
+  const pad={l:66,r:24,t:22,b:48},pw=W-pad.l-pad.r,ph=H-pad.t-pad.b;
+  ctx.fillStyle='#050a0e';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='#1c2b3a';ctx.lineWidth=1;
+  for(let i=0;i<=5;i++){
+    let x=pad.l+pw*i/5,y=pad.t+ph*i/5;
+    ctx.beginPath();ctx.moveTo(x,pad.t);ctx.lineTo(x,pad.t+ph);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+pw,y);ctx.stroke();
+  }
+  ctx.strokeStyle='#3d5165';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(pad.l,pad.t);ctx.lineTo(pad.l,pad.t+ph);ctx.moveTo(pad.l,pad.t+ph);ctx.lineTo(pad.l+pw,pad.t+ph);ctx.stroke();
+  ctx.fillStyle='#3d5165';ctx.font='11px "Share Tech Mono"';
+  ctx.textAlign='center';ctx.fillText(labels.x,pad.l+pw/2,H-6);
+  ctx.save();ctx.translate(14,pad.t+ph/2);ctx.rotate(-Math.PI/2);ctx.fillText(labels.y,0,0);ctx.restore();
+  if(!pts||!pts.length)return;
+  const xs=pts.map(p=>p.x),ys=pts.map(p=>p.F);
+  const xMax=Math.max(...xs)*1.15,yMax=Math.max(...ys)*1.15;
+  const ts=(x,y)=>[pad.l+x/xMax*pw,pad.t+ph-y/yMax*ph];
+  const sXY=pts.reduce((a,p)=>a+p.x*p.F,0),sX2=xs.reduce((a,b)=>a+b*b,0);
+  const slope=sXY/sX2;
+  const[sx1,sy1]=ts(0,0),[sx2,sy2]=ts(xMax,slope*xMax);
+  ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.setLineDash([5,4]);
+  ctx.beginPath();ctx.moveTo(sx1,sy1);ctx.lineTo(sx2,sy2);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle=color;ctx.font='11px "Share Tech Mono"';ctx.textAlign='left';
+  ctx.fillText('slope = '+slope.toExponential(3),pad.l+6,pad.t+14);
+  pts.forEach(p=>{
+    const[sx,sy]=ts(p.x,p.F);
+    ctx.fillStyle='#fff';ctx.strokeStyle=color;ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.arc(sx,sy,4,0,Math.PI*2);ctx.fill();ctx.stroke();
+  });
+  ctx.fillStyle='#3d5165';ctx.font='10px "Share Tech Mono"';ctx.textAlign='center';
+  for(let i=0;i<=5;i++){const xv=xMax*i/5;const[sx]=ts(xv,0);ctx.fillText(xv.toFixed(2),sx,pad.t+ph+16);}
+  ctx.textAlign='right';
+  for(let i=0;i<=5;i++){const yv=yMax*i/5;const[,sy]=ts(0,yv);ctx.fillText(yv.toFixed(3),pad.l-6,sy+4);}
+}
+
+function drawApparatus(){
+  const canvas=document.getElementById('appCanvas');
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width,H=canvas.height;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#050a0e';ctx.fillRect(0,0,W,H);
+  const F=I*L*B,sign=Idir*Bdir,frac=Math.min(F/2.4,1),deflect=sign*frac*50;
+  ctx.fillStyle='#1a2633';ctx.fillRect(40,H-28,W-80,18);
+  ctx.strokeStyle='#2a3d52';ctx.lineWidth=1;ctx.strokeRect(40,H-28,W-80,18);
+  ctx.strokeStyle='#2a3d52';ctx.lineWidth=6;
+  ctx.beginPath();ctx.moveTo(120,H-28);ctx.lineTo(120,42);ctx.stroke();
+  const pivX=120,pivY=62,armLen=420,tipX=pivX+armLen,tipY=pivY-deflect;
+  ctx.strokeStyle='#1c3550';ctx.lineWidth=5;
+  ctx.beginPath();ctx.moveTo(pivX,pivY);ctx.lineTo(tipX,tipY);ctx.stroke();
+  ctx.fillStyle='#4488ff';ctx.beginPath();ctx.arc(pivX,pivY,7,0,Math.PI*2);ctx.fill();
+  const magX=310,wireY=pivY+(tipY-pivY)*((magX-pivX)/armLen);
+  const [tC,tS,tL]=Bdir>0?['#051a05','#4eff8a','N']:['#1a0505','#ff4444','S'];
+  const [bC,bS,bL]=Bdir>0?['#1a0505','#ff4444','S']:['#051a05','#4eff8a','N'];
+  ctx.fillStyle=tC;ctx.strokeStyle=tS;ctx.lineWidth=1.5;
+  ctx.fillRect(magX-40,wireY-68,80,50);ctx.strokeRect(magX-40,wireY-68,80,50);
+  ctx.fillStyle=tS;ctx.font='bold 16px Barlow';ctx.textAlign='center';ctx.fillText(tL,magX,wireY-34);
+  ctx.fillStyle=bC;ctx.strokeStyle=bS;
+  ctx.fillRect(magX-40,wireY+18,80,50);ctx.strokeRect(magX-40,wireY+18,80,50);
+  ctx.fillStyle=bS;ctx.fillText(bL,magX,wireY+50);
+  const sym=Bdir>0?'⊙':'⊗';
+  ctx.fillStyle='#00d8ff';ctx.font='14px "Share Tech Mono"';ctx.textAlign='center';
+  for(let dx=-28;dx<=28;dx+=18)ctx.fillText(sym,magX+dx,wireY+7);
+  const Lfrac=Math.min(L/0.30,1),wireHalf=(Lfrac*30+8)*2;
+  const wCol=Idir>0?'#ffd500':'#ff9900';
+
+  // bow: the wire curves in the direction of the force
+  const bow = sign * frac * 30;  // canvas y: negative = up
+  const wx0=magX-wireHalf/2, wx1=magX+wireHalf/2;
+  const bowY = wireY - bow;  // peak y of the bow (control point)
+
+  // ── Glow pass (thick, faded) ──
+  if(Math.abs(bow)>1){
+    ctx.save();
+    ctx.strokeStyle=wCol;ctx.globalAlpha=0.18;ctx.lineWidth=14;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(wx0,wireY);ctx.quadraticCurveTo(magX,bowY,wx1,wireY);ctx.stroke();
+    ctx.globalAlpha=1;ctx.restore();
+  }
+
+  // ── Wire curve ──
+  ctx.strokeStyle=wCol;ctx.lineWidth=4;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(wx0,wireY);ctx.quadraticCurveTo(magX,bowY,wx1,wireY);ctx.stroke();
+  ctx.lineCap='butt';
+
+  // ── Current direction arrow ──
+  const adx=Idir>0?1:-1,ax=magX+adx*(wireHalf/2+6);
+  ctx.fillStyle=wCol;ctx.strokeStyle=wCol;ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(ax,wireY);ctx.lineTo(ax+adx*16,wireY);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(ax+adx*16,wireY-5);ctx.lineTo(ax+adx*24,wireY);ctx.lineTo(ax+adx*16,wireY+5);ctx.fill();
+  ctx.fillStyle=wCol;ctx.font='10px "Share Tech Mono"';ctx.textAlign=Idir>0?'left':'right';
+  ctx.fillText('I',ax+adx*28,wireY+4);
+
+  // ── Force arrow — starts at bow peak ──
+  if(F>0.001){
+    const aLen=frac*60+18;
+    const aCol=sign>0?'#ff6830':'#b97aff';
+    const td=sign>0?-1:1;          // -1 means arrowhead points further up in canvas
+    const arrowBase=bowY;           // base of arrow at the wire peak
+    const arrowTip=bowY+td*(-aLen); // tip is further in force direction
+
+    // shaft with glow
+    ctx.save();
+    ctx.strokeStyle=aCol;ctx.globalAlpha=0.25;ctx.lineWidth=10;
+    ctx.beginPath();ctx.moveTo(magX,arrowBase);ctx.lineTo(magX,arrowTip);ctx.stroke();
+    ctx.globalAlpha=1;ctx.restore();
+
+    ctx.strokeStyle=aCol;ctx.fillStyle=aCol;ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(magX,arrowBase);ctx.lineTo(magX,arrowTip);ctx.stroke();
+
+    // arrowhead
+    ctx.beginPath();
+    ctx.moveTo(magX-9,arrowTip-td*(-14));
+    ctx.lineTo(magX,arrowTip);
+    ctx.lineTo(magX+9,arrowTip-td*(-14));
+    ctx.fill();
+
+    // label
+    ctx.fillStyle=aCol;ctx.font='bold 13px "Share Tech Mono"';ctx.textAlign='center';
+    ctx.fillText('F',magX,arrowTip+td*(16));
+
+    // small "push" dotted line from rest position to bow peak
+    if(Math.abs(bow)>3){
+      ctx.save();
+      ctx.strokeStyle=aCol;ctx.globalAlpha=0.35;ctx.lineWidth=1;ctx.setLineDash([3,4]);
+      ctx.beginPath();ctx.moveTo(magX,wireY);ctx.lineTo(magX,bowY);ctx.stroke();
+      ctx.setLineDash([]);ctx.restore();
+    }
+  }
+  ctx.strokeStyle='#2a3d52';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(tipX,tipY);ctx.lineTo(tipX,tipY+30);ctx.stroke();
+  ctx.fillStyle='#1a2633';ctx.strokeStyle='#2a3d52';
+  ctx.fillRect(tipX-18,tipY+28,36,8);ctx.strokeRect(tipX-18,tipY+28,36,8);
+  ctx.fillStyle='#3d5165';ctx.font='10px "Share Tech Mono"';ctx.textAlign='left';ctx.fillText('pivot',pivX+10,pivY-12);
+  ctx.fillStyle='#00d8ff';ctx.textAlign='right';ctx.fillText('B = '+B.toFixed(2)+' T ('+sym+')',magX-52,wireY-74);
+  ctx.fillStyle=wCol;ctx.textAlign='right';ctx.fillText('I = '+I.toFixed(1)+' A',magX-52,wireY+4);
+  const lH=Lfrac*30+8;
+  ctx.strokeStyle=wCol;ctx.lineWidth=1;
+  ctx.beginPath();
+  ctx.moveTo(magX-lH*2,wireY+14);ctx.lineTo(magX-lH*2,wireY+20);
+  ctx.moveTo(magX-lH*2,wireY+17);ctx.lineTo(magX+lH*2,wireY+17);
+  ctx.moveTo(magX+lH*2,wireY+14);ctx.lineTo(magX+lH*2,wireY+20);
+  ctx.stroke();
+  ctx.fillStyle=wCol;ctx.font='10px "Share Tech Mono"';ctx.textAlign='center';
+  ctx.fillText('L = '+L.toFixed(3)+' m',magX,wireY+30);
+}
+
+function revealSynthesis(){
+  document.getElementById('synthBox').classList.add('shown');
+  event.target.style.display='none';
+}
+
+['A','B','C'].forEach(inv=>drawAxes(document.getElementById('g'+inv).getContext('2d'),700,270,gLabels[inv],[]));
+updateAll();
+</script>
+</body>
+</html>
